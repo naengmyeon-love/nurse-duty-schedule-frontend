@@ -74,3 +74,16 @@ test("수간호사 화면이 확정 근무와 모형·직접 선택 결과를 �
   assert.match(compared, /개인 최대 주말 초과/);
   assert.match(compared, /고정 순환표/);
 });
+
+test("대시보드 사용자 정보는 요청 사이에 공유되지 않는다", async () => {
+  const head = await login("관리자", "H001");
+  const nurse = await login("김민지", "N001");
+  const dashboard = (token?: string) => fetch(`${frontend}/head/dashboard`, {
+    headers: token ? cookie(token) : {}, redirect: "manual",
+  });
+  const response = await dashboard(head);
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /인수인계 현황/);
+  assert.equal((await dashboard(nurse)).headers.get("location"), "/nurse");
+  assert.equal((await dashboard()).headers.get("location"), "/login");
+});

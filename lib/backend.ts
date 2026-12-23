@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import type { CurrentUserDto, Role } from "@/lib/domain";
 
@@ -53,13 +54,15 @@ export async function clearFrontendSession() {
   (await cookies()).delete(COOKIE_NAME);
 }
 
-export async function getCurrentUser() {
+// Share the lookup between layout and page for this render only.
+export const getCurrentUser = cache(async () => {
+  if (!(await cookies()).get(COOKIE_NAME)?.value) return null;
   const response = await backendRequest("/api/v1/auth/me", { headers: await authHeaders() });
   if (response.status === 401) return null;
   if (!response.ok) throw new Error("Backend authentication request failed");
   const result = await response.json() as { ok: true; user: CurrentUserDto };
   return result.user;
-}
+});
 
 export async function getView<T>(name: string, params: Record<string, string> = {}) {
   const query = new URLSearchParams({ name, ...params });

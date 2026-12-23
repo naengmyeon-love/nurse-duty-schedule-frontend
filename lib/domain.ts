@@ -95,7 +95,18 @@ export type HandoffDto = {
   confirmation?: { id: number; confirmedAt: string; confirmedBy?: NamedUserDto } | null;
 };
 
-export type HeadDashboardView = { nurses: Array<{ id: number }>; offRequests: Array<{ userId: number; date: string }>; vacations: VacationRequestDto[]; schedule: ScheduleDto | null; patients: Array<{ id: number }>; todayEntries: Array<{ shift: ShiftType | null }>; todayHandoffs: HandoffDto[]; todayUnavailableUserIds: number[] };
+export type HeadDashboardView = {
+  schedule: Pick<ScheduleDto, "status"> | null;
+  patients: Array<{ id: number }>;
+  todayEntries: Array<{ shift: ShiftType | null }>;
+  todayHandoffs: Array<Pick<HandoffDto, "id" | "status" | "fromShift" | "toShift"> & {
+    patient: Pick<PatientDto, "room" | "displayName">;
+    fromNurse: Pick<NamedUserDto, "name">;
+    toNurse: Pick<NamedUserDto, "name">;
+    confirmation: { id: number } | null;
+  }>;
+  todayUnavailableUserIds: number[];
+};
 export type HeadNursesView = { nurses: NurseDto[] };
 export type HeadRequestsView = { requests: Array<OffRequestDto & { user: NamedUserDto }> };
 export type HeadVacationsView = { vacations: Array<VacationRequestDto & { user: NamedUserDto }> };
